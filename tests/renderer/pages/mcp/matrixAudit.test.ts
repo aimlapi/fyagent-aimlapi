@@ -235,6 +235,13 @@ const READONLY_TAMPERS: readonly TamperRow[] = [
   ["amap", "duplicate key", { addQuery: "&key=b" }],
   ["amap", "extra header", { headers: { "X-Extra": "1" } }],
   ["keenable", "omits X-Keenable-Title", { headers: undefined }],
+  [
+    "aimlapi",
+    "foreign host",
+    { url: "https://mcp.aimlapi.com.evil.example/mcp" },
+  ],
+  ["aimlapi", "other path", { url: "https://mcp.aimlapi.com/other" }],
+  ["aimlapi", "extra header", { headers: { "X-Extra": "1" } }],
 ];
 
 const WRITE_TAMPERS: readonly TamperRow[] = [
@@ -278,8 +285,8 @@ const FAKE_RO_META = {
 };
 
 describe("matrixPermissionPreset: catalog coverage", () => {
-  it.each(PLATFORMS)("projects all 36 catalog items on %s", (p) => {
-    expect(MCP_CATALOG).toHaveLength(36);
+  it.each(PLATFORMS)("projects all 37 catalog items on %s", (p) => {
+    expect(MCP_CATALOG).toHaveLength(37);
     for (const item of MCP_CATALOG) {
       if (item.id === "gitee") {
         expect(preset(buildServer("gitee", p, { access: "readonly" }), p)).toBe(

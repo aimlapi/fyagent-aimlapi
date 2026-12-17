@@ -53,6 +53,7 @@ describe("MCP curated catalog", () => {
       "train-12306",
       "duckduckgo",
       "keenable",
+      "aimlapi",
       "cloudbase",
       "aliyun-dms",
       "aliyun-dataworks",
@@ -62,7 +63,7 @@ describe("MCP curated catalog", () => {
       "dbhub",
       "starrocks",
     ]);
-    expect(MCP_CATALOG).toHaveLength(36);
+    expect(MCP_CATALOG).toHaveLength(37);
     expect(MCP_CATALOG.every((entry) => entry.installable)).toBe(true);
     expect(catalogRequiresConfig(item("playwright"))).toBe(false);
     expect(catalogRequiresConfig(item("antv-chart"))).toBe(false);
@@ -557,5 +558,38 @@ describe("MCP curated catalog", () => {
       },
     });
     expect(catalogSearchText(item("keenable"))).not.toContain("kn-secret-123");
+  });
+
+  it("builds the AI/ML API remote entry with a required Bearer key for its exact host only", () => {
+    const aimlapi = item("aimlapi");
+    expect(aimlapi.provenance).toBe("official");
+    expect(aimlapi.providerGroup).toBe("general");
+    expect(aimlapi.categories).toEqual(["multimodal"]);
+    expect(aimlapi.recommended).toBeUndefined();
+    expect(catalogRequiresConfig(aimlapi)).toBe(true);
+    expect(aimlapi.risk).toContain("tools_run");
+    expect(aimlapi.risk).toContain("免费");
+    expect(() => aimlapi.build({}, ["claude"], "macos")).toThrow(
+      UserFacingError,
+    );
+    expect(() => aimlapi.build({ apiKey: "   " }, ["claude"], "macos")).toThrow(
+      "请填写API Key",
+    );
+    for (const platform of ["macos", "windows"] as const) {
+      const server = aimlapi.build(
+        { apiKey: " aiml-secret-123 " },
+        ["codex"],
+        platform,
+      );
+      expect(server.apps.codex).toBe(true);
+      expect(server.apps.claude).toBe(false);
+      expect(server.server).toEqual({
+        type: "http",
+        url: "https://mcp.aimlapi.com/mcp",
+        headers: { Authorization: "Bearer aiml-secret-123" },
+      });
+      expect(new URL(server.server.url ?? "").host).toBe("mcp.aimlapi.com");
+    }
+    expect(catalogSearchText(aimlapi)).not.toContain("aiml-secret-123");
   });
 });

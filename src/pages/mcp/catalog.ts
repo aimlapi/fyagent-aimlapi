@@ -1091,6 +1091,40 @@ export const MCP_CATALOG: readonly McpCatalogItem[] = [
     },
   }),
   catalogItem({
+    id: "aimlapi",
+    name: "AI/ML API",
+    description:
+      "官方远程 MCP：一个连接即可搜索并调用对话、图像、视频、语音、OCR、向量模型与网页抓取、文档解析等工具，无需本地运行时。",
+    categories: ["multimodal"],
+    tags: ["模型", "多模态", "网页抓取", "HTTP"],
+    publisher: "AI/ML API",
+    providerGroup: "general",
+    provenance: "official",
+    maturity: "verify",
+    homepage: "https://aimlapi.com",
+    docs: "https://docs.aimlapi.com/quickstart/mcp",
+    requirements: ["none"],
+    authLabel: "API Key",
+    privilege: "read",
+    risk: "提示词、文件与工具参数会发送到 AI/ML API 远程服务。模型搜索与账户余额查询免费；对话、生成、向量和 tools_run 等调用按次从 AI/ML API 账户扣费，请只在需要时让 Agent 调用。",
+    fields: [
+      {
+        key: "apiKey",
+        label: "API Key",
+        type: "password",
+        required: true,
+        help: "在 https://aimlapi.com/app/keys 创建。",
+      },
+    ],
+    buildSpec: (values) => ({
+      type: "http",
+      url: "https://mcp.aimlapi.com/mcp",
+      headers: {
+        Authorization: `Bearer ${requiredText(values, "apiKey", "API Key")}`,
+      },
+    }),
+  }),
+  catalogItem({
     id: "cloudbase",
     name: "腾讯云 CloudBase MCP",
     description: "小程序与 Web 应用的云开发、数据库和部署。",
